@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f6b43" />
+  <title>Sistema de Optimización de Transporte — Análisis y Resolución</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor encabezado-contenido">
+      <div class="encabezado-texto">
+        <span class="etiqueta-superior">PROGRAMACIÓN LINEAL</span>
+        <h1>Planificador de Rutas de Transporte: Cálculo y Guía Interactiva</h1>
+        <p class="subtitulo">
+          Define tus puntos de partida, puntos de llegada, capacidades, requerimientos y tarifas o márgenes por trayecto (incluyendo enlaces bloqueados).
+          La herramienta comprueba la consistencia, evalúa el equilibrio, detalla las expresiones matemáticas y calcula el plan paso a paso o de manera directa.
+        </p>
+      </div>
+      <aside class="ficha-estudiante" aria-label="Información del alumno">
+        <div class="ficha-dato">
+          <span class="ficha-clave">Autor</span>
+          <strong id="autorNombreHeader">Jonathan Josué valle Dávila</strong>
+        </div>
+        <div class="ficha-dato">
+          <span class="ficha-clave">Grupo</span>
+          <strong id="autorGrupoHeader">DI12C</strong>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="contenedor espacio-trabajo">
+    <section class="consola-parametros" aria-labelledby="titulo-configuracion">
+      <div class="consola-cabecera">
+        <div class="consola-titulo-grupo">
+          <span class="indice-seccion">01</span>
+          <div>
+            <h2 id="titulo-configuracion">Panel de Control y Parámetros</h2>
+            <p class="label-instruccion">
+              Ajusta las dimensiones, los criterios de cálculo y los casos de prueba desde las listas desplegables.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="consola-barra-superior">
+        <div class="bloque-menu bloque-ejemplo">
+          <label for="selectorEjemplo" class="etiqueta-menu">Casos de ejemplo disponibles</label>
+          <div class="fila-ejemplo">
+            <select id="selectorEjemplo" class="select-menu" aria-label="Seleccionar ejemplo predefinido">
+              <option value="puertos">Red Portuaria del Pacífico (3x3 Min)</option>
+              <option value="agroindustria">Agroindustria y Silos Regionales (3x4 Min)</option>
+              <option value="exportacion">Exportación de Café Especial (3x3 Max)</option>
+              <option value="energia">Despacho Eléctrico con Líneas Restringidas (3x3 con M)</option>
+            </select>
+            <button type="button" id="botonCargarEjemplo" class="boton boton-secundario">
+              Aplicar Caso
+            </button>
+          </div>
+        </div>
+
+        <div class="bloque-menu bloque-dimensiones">
+          <span class="etiqueta-menu">Dimensiones de la tabla</span>
+          <div class="barra-dimensiones">
+            <div class="campo-inline">
+              <label for="cantidadOrigenes">Puntos de origen (filas)</label>
+              <input type="number" id="cantidadOrigenes" min="1" max="10" value="3" />
+            </div>
+            <div class="campo-inline">
+              <label for="cantidadDestinos">Puntos de destino (columnas)</label>
+              <input type="number" id="cantidadDestinos" min="1" max="10" value="3" />
+            </div>
+            <button type="button" id="botonGenerarTabla" class="boton boton-primario">
+              Actualizar Cuadrícula
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lista-selects">
+        <div class="campo-select">
+          <label for="selectMetodo" class="etiqueta-menu">Algoritmo o técnica de cálculo</label>
+          <select id="selectMetodo" class="select-menu">
+            <option value="optimo" selected>Solución Óptima (Vogel + MODI)</option>
+            <option value="noroesteModi">Esquina Noroeste + MODI</option>
+            <option value="costoMenorModi">Costo Menor + MODI</option>
+            <option value="vogel">Solo Aproximación de Vogel (VAM)</option>
+            <option value="costoMenor">Solo Método de Costo Menor</option>
+            <option value="noroeste">Solo Esquina Noroeste</option>
+            <option value="todos">Todos los métodos a la vez (Vista completa)</option>
+          </select>
+          <small id="ayudaMetodo" class="ayuda-select">
+            Inicia con penalizaciones de Vogel y perfecciona mediante multiplicadores u/v y circuitos cerrados.
+          </small>
+        </div>
+
+        <div class="campo-select">
+          <label for="selectObjetivo" class="etiqueta-menu">Criterio de optimización</label>
+          <select id="selectObjetivo" class="select-menu">
+            <option value="minimizar" selected>Minimizar Costos (Min Z)</option>
+            <option value="maximizar">Maximizar Utilidades / Ganancias (Max Z)</option>
+          </select>
+          <small id="ayudaObjetivo" class="ayuda-select">
+            Determina la ruta de distribución con el gasto acumulado más bajo.
+          </small>
+        </div>
+
+        <div class="campo-select">
+          <label for="selectModo" class="etiqueta-menu">Formato de presentación</label>
+          <select id="selectModo" class="select-menu">
+            <option value="guiado" selected>Modo Guiado / Paso a Paso</option>
+            <option value="global">Modo Global / Directo</option>
+          </select>
+          <small id="ayudaModo" class="ayuda-select">
+            Detalla fundamentos, ecuaciones, penalizaciones, ciclos y cada movimiento realizado.
+          </small>
+        </div>
+      </div>
+
+      <div class="consola-pie">
+        <label class="opcion-checkbox">
+          <input type="checkbox" id="checkComparativa" checked />
+          <span>Incluir cuadro comparativo de rendimiento entre técnicas (Noroeste, Costo Menor, Vogel y Óptimo MODI)</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="bloque-seccion" aria-labelledby="titulo-matriz">
+      <div class="cabecera-seccion">
+        <span class="indice-seccion">02</span>
+        <div>
+          <h2 id="titulo-matriz">Captura de Datos</h2>
+          <p class="label-instruccion">
+            Asigna los títulos de cada origen y destino, registra la tarifa o margen unitario en cada casilla (emplea 0 si es nulo,
+            o digita <strong>M</strong> / <strong>X</strong> para restringir un enlace), junto con la disponibilidad de salida y el requerimiento de llegada.
+          </p>
+        </div>
+      </div>
+
+      <div id="contenedorTablaEntrada" class="contenedor-tabla"></div>
+
+      <div id="estadoBalancePrevio" class="alerta alerta-info" aria-live="polite"></div>
+
+      <div id="mensajeValidacion" class="alerta alerta-error oculto" role="alert"></div>
+
+      <div class="acciones-resolver">
+        <button type="button" id="botonResolver" class="boton boton-exito">
+          Calcular Solución
+        </button>
+        <button type="button" id="botonLimpiar" class="boton boton-neutro">
+          Vaciar Celdas
+        </button>
+        <button type="button" id="botonExportarPdf" class="boton boton-secundario">
+          Exportar PDF
+        </button>
+      </div>
+    </section>
+
+    <section id="seccionResultados" class="bloque-seccion oculto" aria-labelledby="titulo-resultados">
+      <div class="cabecera-seccion">
+        <span class="indice-seccion">03</span>
+        <div>
+          <h2 id="titulo-resultados" tabindex="-1">Desarrollo Matemático y Resultados</h2>
+        </div>
+      </div>
+
+      <div class="panel-formulas">
+        <h3>Fundamentos y Expresiones del Modelo</h3>
+        <div class="rejilla-formulas">
+          <div class="caja-formula">
+            <span class="etiqueta-formula">Equilibrio del Sistema</span>
+            <p id="formulaBalance" class="texto-formula"></p>
+          </div>
+          <div class="caja-formula">
+            <span class="etiqueta-formula">Expresión Objetivo</span>
+            <p id="formulaObjetivo" class="texto-formula"></p>
+          </div>
+          <div class="caja-formula">
+            <span class="etiqueta-formula">Límites de Capacidad y Demanda</span>
+            <p id="formulaRestricciones" class="texto-formula"></p>
+          </div>
+          <div class="caja-formula">
+            <span class="etiqueta-formula">Criterio de la Técnica Elegida</span>
+            <p id="formulaMetodo" class="texto-formula"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="resumenSolucion" class="resumen-solucion"></div>
+
+      <div id="contenedorComparativa" class="bloque-comparativa oculto"></div>
+
+      <div class="bloque-tabla-final">
+        <h3>Matriz Resultante de Distribución (Flujo y Tarifa Unitaria)</h3>
+        <p class="label-instruccion">
+          Cada recuadro indica las unidades despachadas (xᵢⱼ) junto a su valor unitario (cᵢⱼ) o la señal de trayecto restringido (M).
+        </p>
+        <div id="contenedorTablaFinal" class="contenedor-tabla"></div>
+      </div>
+
+      <div id="barraTabsTodos" class="barra-tabs-metodos oculto" role="tablist" aria-label="Seleccionar método para ver detalle"></div>
+
+      <div id="contenedorPasos" class="contenedor-pasos"></div>
+
+      <div id="resumenFinalDetallado" class="resumen-final-detallado"></div>
+    </section>
+  </main>
+
+  <footer class="pie-autor">
+    <div class="contenedor pie-contenido">
+      <span>Optimización de Redes de Transporte (Programación Lineal)</span>
+      <span>Alumno: <strong id="autorNombreFooter">Jonathan Josué valle Dávila</strong> | Grupo: <strong id="autorGrupoFooter">DI12C</strong></span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
